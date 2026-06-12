@@ -1,0 +1,147 @@
+{
+  "project_name": "CLIC AI",
+  "theme": "light_and_dark",
+  "archetype": "4_swiss_and_high_contrast",
+  "design_philosophy": "Functional beauty, high clarity, and technical precision. Inspired by GitHub Copilot Workspace and Notion AI. Color is used strictly for function and hierarchy, with 95% of the UI being monochrome. Layout relies on tight grids, 1px borders, and clear typographic hierarchy.",
+  "typography": {
+    "strategy": "Swiss Brutalist (Tech / Art) adaptation. Clear distinction between structural UI text, conversational AI text, and code/data.",
+    "fonts": {
+      "headings": "Outfit",
+      "body": "IBM Plex Sans",
+      "mono": "JetBrains Mono"
+    },
+    "hierarchy": {
+      "h1": "text-3xl sm:text-4xl font-medium tracking-tight",
+      "h2": "text-xl sm:text-2xl font-medium tracking-tight",
+      "h3": "text-lg sm:text-xl font-medium",
+      "body": "text-sm sm:text-base leading-relaxed",
+      "mono_data": "font-mono text-xs sm:text-sm tracking-tight",
+      "overline": "text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground"
+    }
+  },
+  "colors": {
+    "light": {
+      "background": "#FDFDFD",
+      "foreground": "#111111",
+      "card": "#FFFFFF",
+      "card_foreground": "#111111",
+      "popover": "#FFFFFF",
+      "popover_foreground": "#111111",
+      "primary": "#0969DA",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#F3F4F6",
+      "secondary_foreground": "#1F2937",
+      "muted": "#F3F4F6",
+      "muted_foreground": "#6B7280",
+      "accent": "#F3F4F6",
+      "accent_foreground": "#111111",
+      "destructive": "#D73A49",
+      "destructive_foreground": "#FFFFFF",
+      "border": "#E5E7EB",
+      "input": "#E5E7EB",
+      "ring": "#0969DA"
+    },
+    "dark": {
+      "background": "#0D1117",
+      "foreground": "#E6EDF3",
+      "card": "#161B22",
+      "card_foreground": "#E6EDF3",
+      "popover": "#161B22",
+      "popover_foreground": "#E6EDF3",
+      "primary": "#2F81F7",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#21262D",
+      "secondary_foreground": "#C9D1D9",
+      "muted": "#21262D",
+      "muted_foreground": "#8B949E",
+      "accent": "#21262D",
+      "accent_foreground": "#E6EDF3",
+      "destructive": "#F85149",
+      "destructive_foreground": "#FFFFFF",
+      "border": "#30363D",
+      "input": "#30363D",
+      "ring": "#2F81F7"
+    },
+    "guidelines": "Do not use gradients. UI should be extremely flat and rely on 1px borders to separate sections. The primary color is reserved strictly for AI actions (Run Automation, Send Prompt) and active states. Use 'muted_foreground' heavily for metadata, timestamps, and secondary info."
+  },
+  "spacing_and_layout": {
+    "strategy": "The 'Control Room' Grid (For Dashboards / Analytics). Density, data correlation, and scanability.",
+    "app_shell": {
+      "container": "h-screen w-full flex overflow-hidden bg-background text-foreground selection:bg-primary/20",
+      "left_sidebar": "w-16 md:w-64 border-r border-border flex-shrink-0 flex flex-col bg-card transition-all duration-200",
+      "center_workspace": "flex-1 flex flex-col min-w-0 overflow-y-auto bg-background",
+      "right_panel": "hidden lg:flex w-80 border-l border-border flex-shrink-0 flex-col bg-card"
+    },
+    "internal_spacing": {
+      "dashboard_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-6",
+      "chat_interface": "flex flex-col h-full max-w-4xl mx-auto w-full",
+      "padding_scale": "Use p-4 for cards, p-6 for main sections, p-2 for tight lists."
+    }
+  },
+  "surfaces": {
+    "cards": "Flat solid surfaces. 1px border (`border-border`), rounded-md, no shadow in dark mode, ultra-subtle shadow-sm in light mode. Background is usually `bg-card`.",
+    "inputs": "Flat, 1px border, focus:ring-1 focus:ring-primary focus:border-primary. Background `bg-background`.",
+    "chat_bubbles": {
+      "user": "bg-secondary text-secondary-foreground rounded-lg rounded-tr-sm px-4 py-3",
+      "ai": "bg-transparent text-foreground border border-border rounded-lg rounded-tl-sm px-4 py-3",
+      "suggested_prompt": "text-xs border border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors px-3 py-1.5 rounded-full cursor-pointer"
+    }
+  },
+  "components": {
+    "strategy": "Use pure HTML + Tailwind for structural grid/layout. Use Shadcn components for complex interactions, heavily styled for the 'Swiss Technical' archetype.",
+    "shadcn_customizations": {
+      "Button": "Reduce border radius to `rounded-md`. For primary actions, use `bg-primary hover:bg-primary/90`. For secondary, use `bg-secondary hover:bg-secondary/80 text-secondary-foreground`.",
+      "Card": "Remove default shadows. Rely entirely on `border-border`.",
+      "Table": "Dense spacing (`py-2 px-3`). Use `font-mono text-xs` for SKU columns, timestamps, and IDs. Keep headers uppercase overlines.",
+      "Tabs": "Underline style preferred over pill style. `border-b border-border` container, active tab has `border-b-2 border-primary`."
+    },
+    "custom_elements": {
+      "drag_drop_zone": "border-2 border-dashed border-border rounded-lg p-12 flex flex-col items-center justify-center hover:bg-muted/50 hover:border-primary/50 transition-colors cursor-pointer",
+      "activity_timeline": "Vertical line with absolute positioning. Use small circular dots (`w-2 h-2 rounded-full bg-primary`) for active steps, and hollow dots (`border border-muted-foreground`) for pending steps.",
+      "code_diff_block": "font-mono text-xs bg-muted/30 p-4 rounded-md overflow-x-auto border border-border"
+    }
+  },
+  "icons_and_assets": {
+    "libraries_to_install": [
+      "lucide-react",
+      "recharts",
+      "date-fns",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "icon_strategy": "Use Lucide-React. Stroke width 1.5. Sizes typically w-4 h-4 for inline, w-5 h-5 for sidebar navigation."
+  },
+  "image_urls": {
+    "logo_icon": {
+      "url": "https://images.unsplash.com/photo-1760037034693-88d7db84158f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHRlY2hub2xvZ3klMjBsb2dvJTIwaWNvbnxlbnwwfHx8fDE3ODEyNzI4ODl8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Abstract technology logo (glowing cube) to be used as CLIC AI brand mark in the top left sidebar.",
+      "usage": "Use in a small rounded square container (e.g., w-8 h-8 rounded-md overflow-hidden) in the top left sidebar header."
+    },
+    "user_avatar": {
+      "url": "https://images.unsplash.com/photo-1566753323558-f4e0952af115?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBkZXZlbG9wZXIlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODEyNzI4ODl8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Professional developer avatar for the bottom of the sidebar or top right header.",
+      "usage": "Use within an Avatar component (rounded-full, w-8 h-8)."
+    }
+  },
+  "animations": {
+    "strategy": "Utilitarian and snappy. No prolonged transitions.",
+    "hover_states": "Quick color transitions (`transition-colors duration-150`).",
+    "chat_messages": "Simple fade-in-up for new messages (`animate-in fade-in slide-in-from-bottom-2 duration-300`).",
+    "loading": "Use a subtle pulsing cursor or skeleton rows (`animate-pulse`) for data loading. No spinners, use indeterminate progress bars."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text against `bg-background` and `bg-card` meets minimum 4.5:1 ratio. `muted-foreground` must not be too light.",
+    "testing": "All interactive elements (sidebar links, tabs, chat input, run automation button, file upload) MUST include `data-testid` attributes (e.g., `data-testid=\"sidebar-nav-automation\"`)."
+  },
+  "instructions_to_main_agent": [
+    "1. Setup Shadcn UI and configure Tailwind with the provided color variables in `tailwind.config.js` or `index.css`.",
+    "2. Add a ThemeToggle component (sun/moon icon) typically in the bottom of the left sidebar or settings area.",
+    "3. Build the core layout skeleton first: `<AppLayout>` wrapping `<Sidebar>`, `<Workspace>`, and `<ContextPanel>`.",
+    "4. For the Dashboard view: Implement recharts for 'Daily automation executions' and grid of Metric Cards.",
+    "5. For the Automation view: Implement a large drag-and-drop zone using standard HTML events, coupled with an 'Execution Progress' timeline and status badges (New Rules, Synonyms).",
+    "6. For the Assistant view: Build a chat interface with a sticky input at the bottom, message history, and a row of suggested prompts above the input. Use the `user_avatar` for the user messages, and a bot icon for AI.",
+    "7. The Right Context Panel should react to the main view (e.g., showing 'Recently modified files' during Automation view, or 'Execution status' when a process is running). Mock this contextual behavior with React state.",
+    "8. Ensure fonts are imported (Outfit, IBM Plex Sans, JetBrains Mono) via Google Fonts in index.html or global CSS.",
+    "9. Use Lucide-react for all iconography (e.g., LayoutDashboard, Bot, FileSpreadsheet, Settings, History)."
+  ]
+}
