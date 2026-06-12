@@ -8,7 +8,7 @@ import {
   PenSquare,
   MessageSquare,
   Sparkles,
-  Loader2,
+  Square,
   Trash2,
   PanelLeftClose,
   PanelLeftOpen,
@@ -147,6 +147,16 @@ export default function Assistant() {
     if (activeId === id) setActiveId(null);
   };
 
+  const abortRef = useRef(null);
+
+  const stopGeneration = () => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    setSending(false);
+  };
+
   const send = async (text) => {
     const msg = (text ?? input).trim();
     if (!msg || sending) return;
@@ -180,8 +190,15 @@ export default function Assistant() {
     setInput("");
     setSending(true);
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
-      const { data } = await api.post("/assistant/chat", { message: msg, history });
+      const { data } = await api.post(
+        "/assistant/chat",
+        { message: msg, history },
+        { signal: controller.signal }
+      );
       const aiMsg = { role: "assistant", content: data.reply, ts: data.ts };
       setChats((c) =>
         c.map((x) =>
@@ -191,13 +208,24 @@ export default function Assistant() {
         )
       );
     } catch (e) {
-      const aiMsg = { role: "assistant", content: "Sorry — I couldn't reach the assistant. Try again.", ts: new Date().toISOString() };
+      const wasAborted =
+        e?.code === "ERR_CANCELED" ||
+        e?.name === "CanceledError" ||
+        e?.message === "canceled";
+      const aiMsg = {
+        role: "assistant",
+        content: wasAborted
+          ? "_Generation stopped by user._"
+          : "Sorry — I couldn't reach the assistant. Try again.",
+        ts: new Date().toISOString(),
+      };
       setChats((c) =>
         c.map((x) =>
           x.id === chatId ? { ...x, messages: [...x.messages, aiMsg] } : x
         )
       );
     } finally {
+      abortRef.current = null;
       setSending(false);
     }
   };
@@ -334,6 +362,7 @@ export default function Assistant() {
             input={input}
             setInput={setInput}
             onSend={() => send()}
+            onStop={stopGeneration}
             sending={sending}
             userName={user?.name || user?.email?.split("@")[0]}
           />
@@ -369,6 +398,7 @@ export default function Assistant() {
                 value={input}
                 onChange={setInput}
                 onSend={() => send()}
+                onStop={stopGeneration}
                 disabled={sending}
               />
               <div className="text-[10px] text-muted-foreground text-center mt-2 font-mono">
@@ -404,7 +434,7 @@ const PinnedChips = ({ onSelect, disabled }) => (
 );
 
 // ─── Empty state ────────────────────────────────────────
-const EmptyState = ({ onPick, input, setInput, onSend, sending, userName }) => {
+const EmptyState = ({ onPick, input, setInput, onSend, onStop, sending, userName }) => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-6 pt-16">
       <div className="w-full max-w-2xl space-y-7">
@@ -423,6 +453,7 @@ const EmptyState = ({ onPick, input, setInput, onSend, sending, userName }) => {
           value={input}
           onChange={setInput}
           onSend={onSend}
+          onStop={onStop}
           disabled={sending}
           large
         />
@@ -432,13 +463,13 @@ const EmptyState = ({ onPick, input, setInput, onSend, sending, userName }) => {
 };
 
 // ─── Input pill ─────────────────────────────────────────
-const ChatInputBar = ({ value, onChange, onSend, disabled, large }) => {
+const ChatInputBar = ({ value, onChange, onSend, onStop, disabled, large }) => {
   const inputRef = useRef(null);
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (value.trim()) onSend();
+      if (!disabled && value.trim()) onSend();
     }
   };
 
@@ -446,7 +477,7 @@ const ChatInputBar = ({ value, onChange, onSend, disabled, large }) => {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (value.trim()) onSend();
+        if (!disabled && value.trim()) onSend();
       }}
       className={`relative flex items-end gap-2 border border-border bg-card rounded-3xl ${
         large ? "px-3 py-2.5 shadow-sm" : "px-3 py-2"
@@ -469,19 +500,32 @@ const ChatInputBar = ({ value, onChange, onSend, disabled, large }) => {
         onKeyDown={handleKeyDown}
         placeholder="Ask anything"
         rows={1}
-        className="flex-1 bg-transparent resize-none py-1.5 text-sm focus:outline-none placeholder:text-muted-foreground font-sans"
+        disabled={disabled}
+        className="flex-1 bg-transparent resize-none py-1.5 text-sm focus:outline-none placeholder:text-muted-foreground font-sans disabled:opacity-60"
         style={{ minHeight: "28px", maxHeight: "140px" }}
       />
 
       <div className="flex items-center gap-1 flex-shrink-0">
-        <button
-          type="submit"
-          disabled={!value.trim() || disabled}
-          data-testid="chat-send-button"
-          className="w-9 h-9 rounded-full bg-foreground text-background hover:bg-foreground/85 disabled:bg-muted disabled:text-muted-foreground flex items-center justify-center transition-colors"
-        >
-          {disabled ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" strokeWidth={2} />}
-        </button>
+        {disabled ? (
+          <button
+            type="button"
+            onClick={onStop}
+            data-testid="chat-stop-button"
+            title="Stop generation"
+            className="w-9 h-9 rounded-full bg-foreground text-background hover:bg-foreground/85 flex items-center justify-center transition-colors group"
+          >
+            <Square className="w-3.5 h-3.5 fill-current group-hover:scale-110 transition-transform" strokeWidth={0} />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!value.trim()}
+            data-testid="chat-send-button"
+            className="w-9 h-9 rounded-full bg-foreground text-background hover:bg-foreground/85 disabled:bg-muted disabled:text-muted-foreground flex items-center justify-center transition-colors"
+          >
+            <Send className="w-4 h-4" strokeWidth={2} />
+          </button>
+        )}
       </div>
     </form>
   );
