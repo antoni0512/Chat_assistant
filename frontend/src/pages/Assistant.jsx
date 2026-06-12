@@ -29,11 +29,7 @@ const PINNED_PROMPTS = [
   { id: "git", label: "Show git changes today", icon: GitBranch, prompt: "Show git changes today" },
 ];
 
-const SUGGESTION_CHIPS = [
-  { label: "What changed today", icon: Sparkles, prompt: "What changed today?" },
-  { label: "Lookup a SKU", icon: FileSearch, prompt: "Is SKU P40850-B21 already present?" },
-  { label: "Show git changes", icon: GitBranch, prompt: "Show git changes today" },
-];
+const SUGGESTION_CHIPS_UNUSED = []; // kept for backward-compat — pinned chips now render above the input
 
 const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -227,24 +223,6 @@ export default function Assistant() {
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-thin px-3 pb-3">
-          {/* Pinned */}
-          <Section label="Pinned">
-            {PINNED_PROMPTS.map((p) => {
-              const Icon = p.icon;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => send(p.prompt)}
-                  data-testid={`pinned-${p.id}`}
-                  className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-xs text-left hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors group"
-                >
-                  <Icon className="w-3.5 h-3.5 flex-shrink-0 text-primary/70 group-hover:text-primary" strokeWidth={1.6} />
-                  <span className="truncate">{p.label}</span>
-                </button>
-              );
-            })}
-          </Section>
-
           {/* Chats */}
           <Section label="Chats">
             {filteredChats.length === 0 && (
@@ -336,7 +314,8 @@ export default function Assistant() {
         {/* Input bar (always at bottom when in conversation) */}
         {!isEmpty && (
           <div className="border-t border-border bg-background">
-            <div className="max-w-3xl mx-auto px-6 py-4">
+            <div className="max-w-3xl mx-auto px-6 py-4 space-y-3">
+              <PinnedChips onSelect={send} disabled={sending} />
               <ChatInputBar
                 value={input}
                 onChange={setInput}
@@ -354,12 +333,37 @@ export default function Assistant() {
   );
 }
 
+// ─── Pinned chips row (above input) ───────────────────
+const PinnedChips = ({ onSelect, disabled }) => (
+  <div className="flex flex-wrap items-center justify-center gap-2" data-testid="pinned-chips">
+    <span className="text-[10px] uppercase tracking-[0.15em] font-semibold text-muted-foreground/70 mr-1 inline-flex items-center gap-1">
+      <Pin className="w-3 h-3" strokeWidth={1.8} />
+      Pinned
+    </span>
+    {PINNED_PROMPTS.map((p) => {
+      const Icon = p.icon;
+      return (
+        <button
+          key={p.id}
+          onClick={() => onSelect(p.prompt)}
+          disabled={disabled}
+          data-testid={`pinned-${p.id}`}
+          className="flex items-center gap-1.5 border border-border rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 disabled:opacity-50 transition-colors"
+        >
+          <Icon className="w-3.5 h-3.5 text-primary/70" strokeWidth={1.8} />
+          {p.label}
+        </button>
+      );
+    })}
+  </div>
+);
+
 // ─── Empty state ────────────────────────────────────────
 const EmptyState = ({ onSend, userName }) => {
   const [input, setInput] = useState("");
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-6 pt-16">
-      <div className="w-full max-w-2xl space-y-8">
+      <div className="w-full max-w-2xl space-y-7">
         <div className="text-center space-y-2">
           <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight">
             How can I help{userName ? `, ${userName}` : ""}?
@@ -368,6 +372,8 @@ const EmptyState = ({ onSend, userName }) => {
             Ask about KB content, SKU existence, synonyms, automation reports, execution history, or git changes.
           </p>
         </div>
+
+        <PinnedChips onSelect={onSend} />
 
         <ChatInputBar
           value={input}
@@ -378,23 +384,6 @@ const EmptyState = ({ onSend, userName }) => {
           }}
           large
         />
-
-        <div className="flex flex-wrap items-center justify-center gap-2" data-testid="suggestion-chips">
-          {SUGGESTION_CHIPS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <button
-                key={s.label}
-                onClick={() => onSend(s.prompt)}
-                data-testid={`suggestion-${s.label.toLowerCase().replace(/\s+/g, "-")}`}
-                className="flex items-center gap-2 border border-border rounded-full px-4 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-              >
-                <Icon className="w-3.5 h-3.5" strokeWidth={1.8} />
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
       </div>
     </div>
   );

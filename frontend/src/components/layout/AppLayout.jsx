@@ -1,6 +1,5 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { ContextPanel } from "@/components/layout/ContextPanel";
 
 const TITLES = {
   "/dashboard": { title: "Dashboard", subtitle: "Operational overview of automation, rules, and KB health." },
@@ -14,7 +13,6 @@ const TITLES = {
 export const AppLayout = () => {
   const { pathname } = useLocation();
   const meta = TITLES[pathname] || { title: "CLIC AI", subtitle: "" };
-  const hideContext = pathname === "/assistant" || pathname === "/settings";
   const hideHeader = pathname === "/assistant";
 
   return (
@@ -41,7 +39,6 @@ export const AppLayout = () => {
           )}
         </div>
       </main>
-      {!hideContext && <ContextPanel />}
     </div>
   );
 };
