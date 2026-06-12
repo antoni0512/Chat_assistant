@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
 
@@ -14,10 +15,21 @@ export const AppLayout = () => {
   const { pathname } = useLocation();
   const meta = TITLES[pathname] || { title: "CLIC AI", subtitle: "" };
   const hideHeader = pathname === "/assistant";
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    return localStorage.getItem("clic_sidebar_collapsed") === "1";
+  });
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((c) => {
+      const next = !c;
+      localStorage.setItem("clic_sidebar_collapsed", next ? "1" : "0");
+      return next;
+    });
+  };
 
   return (
     <div className="h-screen w-full flex overflow-hidden bg-background text-foreground">
-      <Sidebar />
+      <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {!hideHeader && (
           <header className="border-b border-border bg-background px-8 py-5 flex-shrink-0">

@@ -6,19 +6,16 @@ import {
   Plus,
   Search,
   PenSquare,
-  Pin,
   MessageSquare,
   Sparkles,
   Loader2,
-  MoreHorizontal,
   Trash2,
-  Mic,
-  Image as ImageIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
   FileSearch,
   GitBranch,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { formatDistanceToNow } from "date-fns";
 
 const STORAGE_KEY = "clic_chats_v1";
 
@@ -110,7 +107,9 @@ export default function Assistant() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [searchQ, setSearchQ] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(true);
   const scrollRef = useRef(null);
+  const inputRef = useRef(null);
 
   const activeChat = useMemo(() => chats.find((c) => c.id === activeId) || null, [chats, activeId]);
   const messages = activeChat?.messages || [];
@@ -129,6 +128,17 @@ export default function Assistant() {
   const newChat = () => {
     setActiveId(null);
     setInput("");
+  };
+
+  const fillPrompt = (text) => {
+    setInput(text);
+    setTimeout(() => {
+      const el = document.querySelector('[data-testid="chat-input"]');
+      el?.focus();
+      // place cursor at end
+      const len = text.length;
+      el?.setSelectionRange(len, len);
+    }, 0);
   };
 
   const deleteChat = (id, e) => {
@@ -199,81 +209,105 @@ export default function Assistant() {
   return (
     <div className="h-full flex bg-background" data-testid="assistant-page">
       {/* History Sidebar */}
-      <aside className="w-64 border-r border-border bg-card flex flex-col flex-shrink-0" data-testid="chat-history-sidebar">
-        <div className="p-3 space-y-1">
-          <button
-            onClick={newChat}
-            data-testid="new-chat-button"
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-secondary text-sm transition-colors group"
-          >
-            <PenSquare className="w-4 h-4 text-muted-foreground group-hover:text-foreground" strokeWidth={1.6} />
-            <span className="font-medium">New chat</span>
-          </button>
-
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.8} />
-            <input
-              value={searchQ}
-              onChange={(e) => setSearchQ(e.target.value)}
-              placeholder="Search chats"
-              data-testid="chat-search-input"
-              className="w-full bg-transparent text-sm pl-9 pr-3 py-2 rounded-md hover:bg-secondary focus:bg-secondary focus:outline-none placeholder:text-muted-foreground transition-colors"
-            />
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto scrollbar-thin px-3 pb-3">
-          {/* Chats */}
-          <Section label="Chats">
-            {filteredChats.length === 0 && (
-              <div className="text-[11px] text-muted-foreground/70 px-2 py-2 italic">
-                {searchQ ? "No matches" : "No chats yet"}
-              </div>
-            )}
-            {filteredChats.map((c) => (
-              <div
-                key={c.id}
-                onClick={() => setActiveId(c.id)}
-                data-testid={`chat-item-${c.id}`}
-                className={`group flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${
-                  activeId === c.id
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-                }`}
+      {historyOpen && (
+        <aside className="w-64 border-r border-border bg-card flex flex-col flex-shrink-0" data-testid="chat-history-sidebar">
+          <div className="p-3 space-y-1">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] uppercase tracking-[0.15em] font-semibold text-muted-foreground px-1">
+                Chat history
+              </span>
+              <button
+                onClick={() => setHistoryOpen(false)}
+                data-testid="close-chat-history"
+                title="Close chat history"
+                className="p-1 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
               >
-                <MessageSquare className="w-3.5 h-3.5 flex-shrink-0 opacity-60" strokeWidth={1.6} />
-                <span className="text-xs truncate flex-1">{c.title}</span>
-                <button
-                  onClick={(e) => deleteChat(c.id, e)}
-                  className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive transition-opacity"
-                  data-testid={`delete-chat-${c.id}`}
-                >
-                  <Trash2 className="w-3 h-3" strokeWidth={1.8} />
-                </button>
-              </div>
-            ))}
-          </Section>
-        </div>
-
-        {/* User footer */}
-        <div className="p-3 border-t border-border">
-          <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-md">
-            <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-[11px] font-semibold text-primary">
-              {(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}
+                <PanelLeftClose className="w-4 h-4" strokeWidth={1.6} />
+              </button>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-medium truncate">{user?.name || "User"}</div>
-              <div className="text-[10px] text-muted-foreground font-mono">CLIC AI · Developer</div>
+            <button
+              onClick={newChat}
+              data-testid="new-chat-button"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-secondary text-sm transition-colors group"
+            >
+              <PenSquare className="w-4 h-4 text-muted-foreground group-hover:text-foreground" strokeWidth={1.6} />
+              <span className="font-medium">New chat</span>
+            </button>
+
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.8} />
+              <input
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                placeholder="Search chats"
+                data-testid="chat-search-input"
+                className="w-full bg-transparent text-sm pl-9 pr-3 py-2 rounded-md hover:bg-secondary focus:bg-secondary focus:outline-none placeholder:text-muted-foreground transition-colors"
+              />
             </div>
           </div>
-        </div>
-      </aside>
+
+          <div className="flex-1 overflow-y-auto scrollbar-thin px-3 pb-3">
+            <Section label="Chats">
+              {filteredChats.length === 0 && (
+                <div className="text-[11px] text-muted-foreground/70 px-2 py-2 italic">
+                  {searchQ ? "No matches" : "No chats yet"}
+                </div>
+              )}
+              {filteredChats.map((c) => (
+                <div
+                  key={c.id}
+                  onClick={() => setActiveId(c.id)}
+                  data-testid={`chat-item-${c.id}`}
+                  className={`group flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${
+                    activeId === c.id
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  }`}
+                >
+                  <MessageSquare className="w-3.5 h-3.5 flex-shrink-0 opacity-60" strokeWidth={1.6} />
+                  <span className="text-xs truncate flex-1">{c.title}</span>
+                  <button
+                    onClick={(e) => deleteChat(c.id, e)}
+                    className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive transition-opacity"
+                    data-testid={`delete-chat-${c.id}`}
+                  >
+                    <Trash2 className="w-3 h-3" strokeWidth={1.8} />
+                  </button>
+                </div>
+              ))}
+            </Section>
+          </div>
+
+          {/* User footer */}
+          <div className="p-3 border-t border-border">
+            <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-md">
+              <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-[11px] font-semibold text-primary">
+                {(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-medium truncate">{user?.name || "User"}</div>
+                <div className="text-[10px] text-muted-foreground font-mono">CLIC AI · Developer</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
 
       {/* Main chat area */}
       <div className="flex-1 flex flex-col min-w-0 relative">
         {/* Top bar */}
         <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-6 py-4 bg-background/80 backdrop-blur-sm border-b border-transparent">
           <div className="flex items-center gap-2">
+            {!historyOpen && (
+              <button
+                onClick={() => setHistoryOpen(true)}
+                data-testid="open-chat-history"
+                title="Open chat history"
+                className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors mr-1"
+              >
+                <PanelLeftOpen className="w-4 h-4" strokeWidth={1.6} />
+              </button>
+            )}
             <div className="w-7 h-7 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center">
               <Bot className="w-3.5 h-3.5 text-primary" strokeWidth={1.8} />
             </div>
@@ -283,27 +317,42 @@ export default function Assistant() {
             </div>
           </div>
           {activeChat && (
-            <button className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
-              <MoreHorizontal className="w-4 h-4" strokeWidth={1.8} />
+            <button
+              onClick={newChat}
+              data-testid="close-active-chat"
+              title="New chat"
+              className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <PenSquare className="w-4 h-4" strokeWidth={1.6} />
             </button>
           )}
         </div>
 
         {isEmpty ? (
-          <EmptyState onSend={send} userName={user?.name || user?.email?.split("@")[0]} />
+          <EmptyState
+            onPick={fillPrompt}
+            input={input}
+            setInput={setInput}
+            onSend={() => send()}
+            sending={sending}
+            userName={user?.name || user?.email?.split("@")[0]}
+          />
         ) : (
           <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-thin pt-20">
             <div className="max-w-3xl mx-auto px-6 py-6 space-y-6">
               {messages.map((m, i) => (
-                <Message key={i} role={m.role} content={m.content} userName={user?.name} />
+                <Message key={i} role={m.role} content={m.content} />
               ))}
               {sending && (
-                <div className="flex gap-3 items-start animate-fade-in-up">
-                  <Avatar role="assistant" />
-                  <div className="border border-border rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-muted-foreground flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style={{ animationDelay: "0.15s" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style={{ animationDelay: "0.3s" }} />
+                <div className="flex gap-3 items-start animate-fade-in-up" data-testid="thinking-indicator">
+                  <Avatar />
+                  <div className="flex items-center gap-2.5 px-1 py-2 text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Thinking</span>
+                    <span className="flex items-center gap-1">
+                      <span className="w-1 h-1 rounded-full bg-foreground animate-pulse" />
+                      <span className="w-1 h-1 rounded-full bg-foreground animate-pulse" style={{ animationDelay: "0.15s" }} />
+                      <span className="w-1 h-1 rounded-full bg-foreground animate-pulse" style={{ animationDelay: "0.3s" }} />
+                    </span>
                   </div>
                 </div>
               )}
@@ -315,7 +364,7 @@ export default function Assistant() {
         {!isEmpty && (
           <div className="border-t border-border bg-background">
             <div className="max-w-3xl mx-auto px-6 py-4 space-y-3">
-              <PinnedChips onSelect={send} disabled={sending} />
+              <PinnedChips onSelect={fillPrompt} disabled={sending} />
               <ChatInputBar
                 value={input}
                 onChange={setInput}
@@ -336,10 +385,6 @@ export default function Assistant() {
 // ─── Pinned chips row (above input) ───────────────────
 const PinnedChips = ({ onSelect, disabled }) => (
   <div className="flex flex-wrap items-center justify-center gap-2" data-testid="pinned-chips">
-    <span className="text-[10px] uppercase tracking-[0.15em] font-semibold text-muted-foreground/70 mr-1 inline-flex items-center gap-1">
-      <Pin className="w-3 h-3" strokeWidth={1.8} />
-      Pinned
-    </span>
     {PINNED_PROMPTS.map((p) => {
       const Icon = p.icon;
       return (
@@ -359,8 +404,7 @@ const PinnedChips = ({ onSelect, disabled }) => (
 );
 
 // ─── Empty state ────────────────────────────────────────
-const EmptyState = ({ onSend, userName }) => {
-  const [input, setInput] = useState("");
+const EmptyState = ({ onPick, input, setInput, onSend, sending, userName }) => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-6 pt-16">
       <div className="w-full max-w-2xl space-y-7">
@@ -373,15 +417,13 @@ const EmptyState = ({ onSend, userName }) => {
           </p>
         </div>
 
-        <PinnedChips onSelect={onSend} />
+        <PinnedChips onSelect={onPick} disabled={sending} />
 
         <ChatInputBar
           value={input}
           onChange={setInput}
-          onSend={() => {
-            if (input.trim()) onSend(input);
-            setInput("");
-          }}
+          onSend={onSend}
+          disabled={sending}
           large
         />
       </div>
@@ -432,14 +474,6 @@ const ChatInputBar = ({ value, onChange, onSend, disabled, large }) => {
       />
 
       <div className="flex items-center gap-1 flex-shrink-0">
-        <ModelSelector />
-        <button
-          type="button"
-          className="w-8 h-8 rounded-full hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-          title="Voice (coming soon)"
-        >
-          <Mic className="w-4 h-4" strokeWidth={1.8} />
-        </button>
         <button
           type="submit"
           disabled={!value.trim() || disabled}
@@ -453,47 +487,26 @@ const ChatInputBar = ({ value, onChange, onSend, disabled, large }) => {
   );
 };
 
-const ModelSelector = () => (
-  <button
-    type="button"
-    className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md hover:bg-secondary text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors"
-    title="Model"
-  >
-    Medium
-    <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5l4.5 4.5 4.5-4.5" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
-  </button>
+// ─── Message bubbles ───────────────────────────────────
+const Avatar = () => (
+  <div className="w-8 h-8 rounded-md bg-primary/10 border border-primary/30 flex-shrink-0 flex items-center justify-center">
+    <Bot className="w-4 h-4 text-primary" strokeWidth={1.8} />
+  </div>
 );
 
-// ─── Message bubbles ───────────────────────────────────
-const Avatar = ({ role, name }) => {
-  if (role === "assistant") {
-    return (
-      <div className="w-8 h-8 rounded-md bg-primary/10 border border-primary/30 flex-shrink-0 flex items-center justify-center">
-        <Bot className="w-4 h-4 text-primary" strokeWidth={1.8} />
-      </div>
-    );
-  }
-  return (
-    <div className="w-8 h-8 rounded-full bg-secondary border border-border flex-shrink-0 flex items-center justify-center text-xs font-semibold">
-      {(name || "U").slice(0, 1).toUpperCase()}
-    </div>
-  );
-};
-
-const Message = ({ role, content, userName }) => {
+const Message = ({ role, content }) => {
   if (role === "user") {
     return (
       <div className="flex gap-3 items-start justify-end animate-fade-in-up" data-testid="chat-message-user">
         <div className="bg-secondary text-secondary-foreground rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-[80%]">
           {content}
         </div>
-        <Avatar role="user" name={userName} />
       </div>
     );
   }
   return (
     <div className="flex gap-3 items-start animate-fade-in-up" data-testid="chat-message-assistant">
-      <Avatar role="assistant" />
+      <Avatar />
       <div className="text-sm max-w-[85%] space-y-1.5 pt-1">
         {renderText(content)}
       </div>
